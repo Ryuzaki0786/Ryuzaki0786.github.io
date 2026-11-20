@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chatserver — Ekam Bhullar</title>
+<meta name="description" content="A multi-client TCP chat server on raw sockets, using select-based I/O multiplexing instead of threads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="lattice" aria-hidden="true"></canvas>
+<div id="curtain" aria-hidden="true"></div>
+
+<div class="shell">
+<div class="wrap">
+
+  <header class="mast">
+    <a class="mark" href="index.html">
+      <strong>Ekam Bhullar</strong>
+      <span class="meta">Purdue CmpE '28</span>
+    </a>
+    <nav class="nav meta-b">
+      <a href="index.html">Index</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Work</a>
+      <a href="writing.html">Writing</a>
+      <a href="assets/Ekam-Bhullar-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="sec">
+      <div class="row head">
+        <div class="meta rv">← <a href="projects.html">Work</a></div>
+        <h2 class="rv">A multi-client TCP chat server on raw sockets</h2>
+      </div>
+
+      <article class="proj rv">
+        <div class="proj-key">
+          <div class="meta-b">chatserver</div>
+          <div class="meta">C / TCP</div>
+          <div class="meta">2025</div>
+          <a class="meta" href="https://github.com/Ryuzaki0786/chatserver" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+        <div>
+          <p>A concurrent server handling many simultaneous clients over TCP using
+          select-based I/O multiplexing: one thread, no blocking, no framework. Socket
+          lifecycle management, per-client state tracking, and message broadcast. Written
+          to understand the network stack that most web frameworks hide.</p>
+
+          <p>select() watches every client socket at once and tells the server which ones
+          have data waiting, so one thread can serve many clients without blocking on any
+          single one, the same pattern nginx and Redis use instead of a thread per
+          connection. Each client carries a bit of state (a nickname, a connection
+          status), public messages get broadcast to everyone, and <code>/msg &lt;name&gt;
+          &lt;message&gt;</code> sends privately. recv() returning 0 means the client
+          disconnected; returning -1 means an actual error, and conflating the two is a
+          common bug in servers like this.</p>
+
+          <div class="viz"><canvas id="viz-chat" width="440" height="230"></canvas></div>
+
+          <p><strong>What it doesn't do:</strong> select() has a practical ceiling on how
+          many sockets it can watch efficiently. This was built to understand the
+          pattern, not to run at the connection counts an epoll- or io_uring-based server
+          would handle.</p>
+
+          <div class="stack"><span>C</span><span>TCP/IP</span><span>I/O Multiplexing</span><span>Concurrency</span></div>
+        </div>
+      </article>
+
+      <div class="row" style="margin-top:clamp(28px,4.6vh,48px)">
+        <div class="meta rv">Next</div>
+        <div class="prose dim rv">
+          <p><a href="projects.html">Back to all work</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="meta rv">Ekam Bhullar</div>
+    <div class="meta rv">Built from scratch — no template</div>
+  </footer>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quantum-sim — Ekam Bhullar</title>
+<meta name="description" content="A quantum circuit simulator written from zero, with a CUDA path that keeps state resident on device for a 95.93× speedup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="lattice" aria-hidden="true"></canvas>
+<div id="curtain" aria-hidden="true"></div>
+
+<div class="shell">
+<div class="wrap">
+
+  <header class="mast">
+    <a class="mark" href="index.html">
+      <strong>Ekam Bhullar</strong>
+      <span class="meta">Purdue CmpE '28</span>
+    </a>
+    <nav class="nav meta-b">
+      <a href="index.html">Index</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Work</a>
+      <a href="writing.html">Writing</a>
+      <a href="assets/Ekam-Bhullar-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="sec">
+      <div class="row head">
+        <div class="meta rv">← <a href="projects.html">Work</a></div>
+        <h2 class="rv">A quantum circuit simulator, written from zero</h2>
+      </div>
+
+      <article class="proj rv">
+        <div class="proj-key">
+          <div class="meta-b">quantum-sim</div>
+          <div class="meta">C++ / CUDA</div>
+          <div class="meta">2026</div>
+          <a class="meta" href="https://github.com/Ryuzaki0786/Quantum-Simulation" target="_blank" rel="noopener">GitHub →</a>
+          <a class="meta" href="https://ryuzaki0786.github.io/quantum-sim-viz/" target="_blank" rel="noopener">Live demo →</a>
+        </div>
+        <div>
+          <p>A numerical simulation engine with no external math dependencies: templated
+          linear algebra, an RK4 integrator validated against damped harmonic oscillators,
+          and finite-difference PDE solvers for the wave and heat equations. Extended into
+          full state-vector circuit simulation. The CUDA path keeps state resident on device
+          across gate application rather than round-tripping to host memory, which is where
+          the speedup actually comes from.</p>
+
+          <p>The 95.93× number comes from a specific comparison, not a general claim. On a
+          Colab T4 GPU with 20 qubits (about a million amplitudes), one version transfers
+          the state between host and device on every gate, and the other keeps it resident
+          on the device for the whole circuit. At 256 gates the naive version takes about
+          12.8 seconds; the resident version takes about 133 milliseconds. The gap grows
+          with circuit depth because the naive version pays the transfer cost on every
+          single gate.</p>
+
+          <p>The PDE solvers use a Crank-Nicolson scheme specifically because it preserves
+          unitarity, which matters for a quantum simulator in a way it wouldn't for a plain
+          heat-diffusion problem: an unstable integrator would slowly leak probability out
+          of the system. Solver outputs are committed to the repo as a record of what
+          actually ran, not just a description of what should run.</p>
+
+          <div class="viz"><canvas id="viz-quantum" width="440" height="230"></canvas></div>
+
+          <dl class="readout">
+            <div><dt>GPU speedup</dt><dd><span class="num">95.93×</span><small>@ 256 gates</small></dd></div>
+            <div><dt>OpenMP gate sweep</dt><dd><span class="num">3.2×</span></dd></div>
+            <div><dt>Born-rule reduction</dt><dd><span class="num">2.5×</span></dd></div>
+            <div><dt>Teleportation trials</dt><dd><span class="num">1000</span><small>/ 1000</small></dd></div>
+          </dl>
+
+          <p><strong>What it doesn't do:</strong> there's no noisy or mixed-state
+          simulation, only pure states, and above roughly 24-25 qubits the state vector
+          itself stops fitting in memory. That's a hard ceiling for this approach no
+          matter how fast the GPU is.</p>
+
+          <div class="stack"><span>C++17</span><span>CUDA</span><span>OpenMP</span><span>Numerical Methods</span><span>Roofline Analysis</span></div>
+        </div>
+      </article>
+
+      <div class="row" style="margin-top:clamp(28px,4.6vh,48px)">
+        <div class="meta rv">Next</div>
+        <div class="prose dim rv">
+          <p><a href="projects.html">Back to all work</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="meta rv">Ekam Bhullar</div>
+    <div class="meta rv">Built from scratch — no template</div>
+  </footer>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

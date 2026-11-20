@@ -43,23 +43,11 @@
           <div class="meta-b">quantum-sim</div>
           <div class="meta">C++ / CUDA</div>
           <div class="meta">2026</div>
-          <a class="meta" href="https://ryuzaki0786.github.io/quantum-sim-viz/" target="_blank" rel="noopener">Live demo →</a>
         </div>
         <div>
-          <h3><a href="https://github.com/Ryuzaki0786/Quantum-Simulation" target="_blank" rel="noopener">A quantum circuit simulator, written from zero</a></h3>
-          <p>A numerical simulation engine with no external math dependencies — templated
-          linear algebra, an RK4 integrator validated against damped harmonic oscillators,
-          and finite-difference PDE solvers for the wave and heat equations. Extended into
-          full state-vector circuit simulation. The CUDA path keeps state resident on device
-          across gate application rather than round-tripping to host memory, which is where
-          the speedup actually comes from.</p>
-          <div class="viz"><canvas id="viz-quantum" width="440" height="230"></canvas></div>
-          <dl class="readout">
-            <div><dt>GPU speedup</dt><dd><span class="num">95.93×</span><small>@ 256 gates</small></dd></div>
-            <div><dt>OpenMP gate sweep</dt><dd><span class="num">3.2×</span></dd></div>
-            <div><dt>Born-rule reduction</dt><dd><span class="num">2.5×</span></dd></div>
-            <div><dt>Teleportation trials</dt><dd><span class="num">1000</span><small>/ 1000</small></dd></div>
-          </dl>
+          <h3><a href="quantum-sim.html">A quantum circuit simulator, written from zero</a></h3>
+          <p>C++ and CUDA, no external math libraries. Keeping state resident on the GPU
+          across gate application gets a 95.93× speedup over the naive version.</p>
           <div class="stack"><span>C++17</span><span>CUDA</span><span>OpenMP</span><span>Numerical Methods</span><span>Roofline Analysis</span></div>
         </div>
       </article>
@@ -71,12 +59,9 @@
           <div class="meta">2025</div>
         </div>
         <div>
-          <h3><a href="https://github.com/Ryuzaki0786/esh" target="_blank" rel="noopener">A Unix shell — fork, exec, pipes, signals</a></h3>
-          <p>A working shell built directly on system calls. Command parsing, foreground and
-          background job control, pipelines between processes, signal handling for SIGINT and
-          SIGTSTP, and I/O redirection. Written to find out precisely what happens between
-          pressing Enter and seeing output — and how much of that a library normally hides.</p>
-          <div class="viz"><canvas id="viz-esh" width="440" height="230"></canvas></div>
+          <h3><a href="esh.html">A Unix shell — fork, exec, pipes, signals</a></h3>
+          <p>Built directly on system calls (fork, exec, pipes, signal handling) to see
+          exactly what happens between pressing Enter and seeing output.</p>
           <div class="stack"><span>C</span><span>POSIX</span><span>Process Control</span><span>Signals</span><span>File Descriptors</span></div>
         </div>
       </article>
@@ -88,12 +73,9 @@
           <div class="meta">2025</div>
         </div>
         <div>
-          <h3><a href="https://github.com/Ryuzaki0786/chatserver" target="_blank" rel="noopener">A multi-client TCP chat server on raw sockets</a></h3>
-          <p>A concurrent server handling many simultaneous clients over TCP using
-          select-based I/O multiplexing — one thread, no blocking, no framework. Socket
-          lifecycle management, per-client state tracking, and message broadcast. Written to
-          understand the network stack that sits under every web framework I will ever be handed.</p>
-          <div class="viz"><canvas id="viz-chat" width="440" height="230"></canvas></div>
+          <h3><a href="chatserver.html">A multi-client TCP chat server on raw sockets</a></h3>
+          <p>One thread, no blocking, no framework: select-based I/O multiplexing handles
+          every connected client.</p>
           <div class="stack"><span>C</span><span>TCP/IP</span><span>I/O Multiplexing</span><span>Concurrency</span></div>
         </div>
       </article>
@@ -105,16 +87,9 @@
           <div class="meta">2025</div>
         </div>
         <div>
-          <h3><a href="https://github.com/Ryuzaki0786/exoplanet-db" target="_blank" rel="noopener">An explorer for 5,700 confirmed exoplanets</a></h3>
-          <p>A full-stack data application over NASA's exoplanet archive: a schema designed
-          around the real observational record rather than a convenient one, an Express API
-          layer, and visualizations for radius, orbital period, and discovery-method
-          distributions.</p>
-          <div class="viz"><canvas id="viz-exo" width="440" height="230"></canvas></div>
-          <dl class="readout">
-            <div><dt>Confirmed planets</dt><dd><span class="num">5,700</span><small>records</small></dd></div>
-            <div><dt>Source</dt><dd>NASA<small>archive</small></dd></div>
-          </dl>
+          <h3><a href="exoplanet-db.html">An explorer for 5,700 confirmed exoplanets</a></h3>
+          <p>A full-stack app over NASA's exoplanet archive, including SQL queries that
+          verify Kepler's third law across the dataset.</p>
           <div class="stack"><span>PostgreSQL</span><span>Node.js</span><span>Express</span><span>Chart.js</span></div>
         </div>
       </article>
@@ -126,12 +101,9 @@
           <div class="meta">In progress</div>
         </div>
         <div>
-          <h3>A systematic trading research framework</h3>
-          <p>A four-layer C++ research stack under construction: a Monte Carlo engine for
-          path simulation and option pricing, a linear algebra and optimization core, factor
-          models, and an event-driven backtester over a market-data layer. Infrastructure for
-          a longer project — a systematic fund I intend to found. Deliberately parked until
-          the semester's other commitments clear, with the stopping point documented.</p>
+          <h3><a href="alpha-engine.html">A systematic trading research framework</a></h3>
+          <p>A four-layer C++ research stack, paused for now while other coursework
+          takes priority.</p>
           <div class="stack"><span>C++</span><span>Monte Carlo</span><span>Stochastic Calculus</span><span>Backtesting</span><span class="wip">In Progress</span></div>
         </div>
       </article>
@@ -141,9 +113,8 @@
       <div class="row">
         <div class="meta rv">02 / Note</div>
         <div class="prose dim rv">
-          <p>Every project here was built without a framework doing the interesting part.
-          That is a constraint I set on purpose, and it is the reason there are five of these
-          rather than fifteen.</p>
+          <p>I build without frameworks on purpose. It takes longer, which is why there are
+          five of these instead of more.</p>
         </div>
       </div>
     </section>

@@ -651,12 +651,17 @@ function initProjectVisualizations() {
    ─────────────────────────────────────────────────────────────── */
 const curtain = document.getElementById('curtain');
 
+// individual project pages are sub-pages of Work, not their own nav item
+const PROJECT_PAGES = ['quantum-sim.html', 'esh.html', 'chatserver.html', 'exoplanet-db.html', 'alpha-engine.html'];
+
 function setNav(pathname) {
+  const onProjectPage = PROJECT_PAGES.some(p => pathname.endsWith('/' + p));
   document.querySelectorAll('.nav a').forEach(a => {
     const href = a.getAttribute('href');
     const dest = new URL(href, location.href).pathname;
     const match = dest === pathname ||
-                  (dest.endsWith('/index.html') && (pathname === '/' || pathname.endsWith('/')));
+                  (dest.endsWith('/index.html') && (pathname === '/' || pathname.endsWith('/'))) ||
+                  (onProjectPage && dest.endsWith('/projects.html'));
     if (match) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
