@@ -73,7 +73,9 @@ a{color:inherit;text-decoration:none}
 }
 .mark{display:flex;align-items:baseline;gap:11px}
 .mark strong{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
-.nav{display:flex;gap:clamp(14px,2.4vw,30px);align-items:center}
+.mark .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-size:12.5px}
+.row.head .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-size:13px}
+.nav{display:flex;gap:clamp(14px,2.4vw,30px);align-items:center;font-family:var(--disp);font-size:13.5px}
 .nav a{position:relative;padding:3px 0;color:var(--dim);transition:color .3s var(--ease)}
 .nav a::after{
   content:'';position:absolute;left:0;bottom:-1px;height:1px;width:100%;
@@ -117,7 +119,7 @@ h3{
   display:flex;flex-direction:column;justify-content:center;
   padding:clamp(40px,7vh,90px) 0 clamp(30px,5vh,54px);
 }
-.hero-tags{display:flex;flex-wrap:wrap;gap:clamp(12px,2.4vw,28px);margin-bottom:clamp(20px,3.4vh,34px)}
+.hero-aside{font-family:var(--body);font-style:italic;font-size:clamp(.95rem,1.4vw,1.05rem);color:var(--dim);margin-bottom:clamp(20px,3.4vh,34px);max-width:48ch}
 .hero-name{margin-bottom:clamp(22px,3.6vh,40px)}
 .hero-name span{display:block;overflow:hidden}
 .hero-name span > i{display:block;font-style:normal}
@@ -127,11 +129,22 @@ h3{
   display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap;
   margin-top:clamp(32px,5.5vh,62px);padding-top:16px;border-top:1px solid var(--rule);
 }
+.hero-foot .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-size:13px}
+
+/* instrument panel — the governing equation and a live scope trace,
+   genuine readouts rather than decoration */
+.panel{display:flex;flex-direction:column;gap:10px;margin-top:clamp(28px,4.5vh,48px)}
+.eq{font-family:var(--body);font-style:italic;font-size:14px;color:var(--dim)}
+.eq b{font-style:normal;color:var(--signal);font-weight:400}
+.scope-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.scope{display:block;border:1px solid var(--rule);background:rgba(232,236,239,.02)}
+.scope-stats{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.02em;line-height:1.7}
+.scope-stats b{color:var(--signal);font-weight:500}
 
 /* ── index list (home summary) ── */
 .idx{border-top:1px solid var(--rule)}
 .idx-item{
-  display:grid;grid-template-columns:var(--rail) 1fr auto;
+  display:grid;grid-template-columns:var(--rail) 1fr;
   gap:clamp(14px,3.6vw,54px);align-items:baseline;
   padding:clamp(18px,2.6vh,26px) 0;border-bottom:1px solid var(--rule);
   transition:background .35s var(--ease);
@@ -140,8 +153,7 @@ h3{
 .idx-item h3{transition:color .3s var(--ease)}
 .idx-item:hover h3{color:var(--signal)}
 .idx-item p{color:var(--dim);max-width:52ch;margin-top:.3em;font-size:.99rem}
-.arrow{font-family:var(--mono);font-size:13px;color:var(--faint);transition:color .3s}
-.idx-item:hover .arrow{color:var(--signal)}
+.ket{font-family:var(--mono);color:var(--signal);margin-left:6px;font-size:.9em}
 
 /* ── project entries ── */
 .proj{
@@ -235,6 +247,19 @@ footer{
   padding:20px 0 30px;
   display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 }
+footer .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-size:12.5px}
+
+/* circuit-trace dividers — a node at each end of every section rule,
+   like a pad at either end of a PCB trace */
+.sec,footer{position:relative}
+.sec::before,.sec::after,footer::before,footer::after{
+  content:'';position:absolute;top:-1px;width:5px;height:5px;
+  border-radius:50%;background:var(--ink);border:1px solid var(--faint);
+  transform:translateY(-2px);
+}
+.sec::before,footer::before{left:-2.5px}
+.sec::after,footer::after{right:-2.5px}
+.sec:first-of-type::before,.sec:first-of-type::after{display:none}
 
 /* ── motion primitives ── */
 .rv{opacity:0}
@@ -251,9 +276,7 @@ footer{
 
 /* ── responsive ── */
 @media (max-width:760px){
-  .row,.proj,.entry{grid-template-columns:1fr;gap:12px}
-  .idx-item{grid-template-columns:1fr auto;gap:10px}
-  .idx-item .meta:first-child{grid-column:1/-1}
+  .row,.proj,.entry,.idx-item{grid-template-columns:1fr;gap:12px}
   .proj-key{position:static;flex-direction:row;gap:12px}
   .hero{min-height:calc(100svh - 120px)}
   .mast{padding:16px 0 14px}

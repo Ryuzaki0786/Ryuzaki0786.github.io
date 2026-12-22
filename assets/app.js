@@ -129,6 +129,44 @@ const Lattice = (() => {
       }
     }
     ctx.globalAlpha = 1;
+    drawReadout();
+  }
+
+  /* homepage instrument panel — field energy and a scope trace of node
+     (32,23). Looked up fresh every frame rather than cached, since the
+     router replaces <main> (and these elements with it) on navigation;
+     this lets the readout go quiet on other pages and resume correctly
+     when the user navigates back. */
+  const SCOPE_N = 180;
+  const trace = new Float32Array(SCOPE_N);
+  let traceHead = 0;
+
+  function drawReadout() {
+    const energyEl = document.getElementById('energy');
+    if (energyEl) {
+      let e = 0;
+      for (let k = 0; k < N; k++) e += curr[k] * curr[k];
+      energyEl.textContent = e.toFixed(3);
+    }
+
+    const scopeCv = document.getElementById('scope');
+    if (!scopeCv) return;
+    const scopeCtx = scopeCv.getContext('2d');
+    const node = idx(32, 23);
+    trace[traceHead] = curr[node];
+    traceHead = (traceHead + 1) % SCOPE_N;
+
+    const w = scopeCv.width, h = scopeCv.height, mid = h / 2, scale = h * 0.38;
+    scopeCtx.clearRect(0, 0, w, h);
+    scopeCtx.strokeStyle = 'rgba(232,236,239,.12)'; scopeCtx.lineWidth = 1;
+    scopeCtx.beginPath(); scopeCtx.moveTo(0, mid + 0.5); scopeCtx.lineTo(w, mid + 0.5); scopeCtx.stroke();
+    scopeCtx.strokeStyle = '#c9a769'; scopeCtx.lineWidth = 1.2; scopeCtx.beginPath();
+    for (let x = 0; x < SCOPE_N; x++) {
+      const v = trace[(traceHead + x) % SCOPE_N];
+      const y = mid - v * scale;
+      if (x === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
   }
 
   function resize() {
@@ -274,7 +312,7 @@ function enterPage(root, { firstLoad = false } = {}) {
   if (hero) {
     hero.querySelectorAll('.rv').forEach(el => { el.dataset.seen = '1'; });
 
-    const tags = hero.querySelectorAll('.hero-tags .rv');
+    const tags = hero.querySelectorAll('.hero-aside.rv');
     const tagsDur = .7, tagsStagger = .06;
     Motion.animate(tags, { opacity: [0, 1], y: [8, 0] },
       { duration: tagsDur, delay: Motion.stagger(tagsStagger), ease: EASE });
@@ -302,7 +340,15 @@ function enterPage(root, { firstLoad = false } = {}) {
     const footStart = Math.max(lineEnd - .56, 0);
     if (foot) Motion.animate(foot, { opacity: [0, 1] },
       { duration: footDur, delay: footStart, ease: EASE });
-    commitAfter(foot, footStart + footDur, { opacity: '1' });
+    const footEnd = footStart + footDur;
+    commitAfter(foot, footEnd, { opacity: '1' });
+
+    const panel = hero.querySelector('.panel');
+    const panelDur = .6;
+    const panelStart = footEnd - .2;
+    if (panel) Motion.animate(panel, { opacity: [0, 1] },
+      { duration: panelDur, delay: panelStart, ease: EASE });
+    commitAfter(panel, panelStart + panelDur, { opacity: '1' });
   } else {
     const first = root.querySelectorAll('.sec:first-of-type .rv');
     first.forEach(el => { el.dataset.seen = '1'; });
@@ -423,9 +469,7 @@ function initQuantumCircuit() {
     ctx.beginPath(); ctx.moveTo(px, 30); ctx.lineTo(px, 198);
     ctx.strokeStyle = VIZ_BONE; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
 
-    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'left';
-    ctx.fillText('H · CNOT · MEASURE', LX, 20);
-    ctx.textAlign = 'right';
+    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'right';
     ctx.fillText('TRIAL ' + String(trial % 10000).padStart(4, '0'), RX, 20);
   }
 
@@ -493,9 +537,6 @@ function initShellFlow() {
     const a = nodes[Math.min(seg, nodes.length - 1)], b = nodes[Math.min(seg + 1, nodes.length - 1)];
     ctx.beginPath(); ctx.arc(lerp(a.x, b.x, f), lerp(a.y, b.y, f), 4, 0, Math.PI * 2);
     ctx.fillStyle = VIZ_BONE; ctx.fill();
-
-    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'left';
-    ctx.fillText('FORK · EXEC · PIPE · SIGNAL', 20, 20);
   }
 
   if (REDUCE) { signalAt = 1; signalT = 0; draw(650); return; }
@@ -562,9 +603,6 @@ function initChatBroadcast() {
         ctx.fillStyle = VIZ_BONE; ctx.globalAlpha = 1 - f * 0.3; ctx.fill(); ctx.globalAlpha = 1;
       });
     }
-
-    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'left';
-    ctx.fillText('SELECT() · BROADCAST', 16, 20);
   }
 
   if (REDUCE) { sender = 0; phase = 'broadcast'; t0 = -350; draw(0); return; }
@@ -622,9 +660,7 @@ function initExoOrbits() {
 
     withPos.filter(o => o.q.sin >= 0).forEach(o => drawPlanet(o.p));
 
-    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'left';
-    ctx.fillText('RADIUS · PERIOD · DISCOVERY METHOD', 16, 20);
-    ctx.textAlign = 'right';
+    ctx.font = "500 9.5px ui-monospace,Consolas,monospace"; ctx.fillStyle = VIZ_FAINT; ctx.textAlign = 'right';
     ctx.fillText('5,700 CONFIRMED', w - 16, 20);
   }
 
