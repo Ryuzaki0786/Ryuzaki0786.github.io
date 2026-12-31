@@ -304,7 +304,8 @@ footer .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-s
 /* stability slider */
 .cfl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
 .cfl input{width:180px;accent-color:var(--signal);cursor:pointer}
-.cfl output{color:var(--signal);min-width:5ch}
+.cfl output{color:var(--signal);min-width:5ch;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.cfl-about{max-width:56ch;font-size:.95rem;color:var(--dim)}
 .cfl button{background:none;color:var(--dim);border:1px solid var(--rule-2);padding:4px 10px;font:inherit;cursor:pointer}
 .cfl button:hover{color:var(--signal);border-color:var(--signal)}
 .cfl-note{font-family:var(--mono);font-size:11px;color:var(--dim)}

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <canvas id="lattice" aria-hidden="true"></canvas>
@@ -67,7 +67,13 @@
           <output id="cfl-val" for="cfl">0.500</output>
           <button type="button" id="cfl-reset">Reset</button>
         </div>
-        <div class="cfl-note" id="cfl-note" aria-live="polite">Stable up to 0.707. Drag past it.</div>
+        <div class="cfl-note" id="cfl-note" aria-live="polite">Starting speed. Drag right to speed the waves up.</div>
+        <p class="cfl-about">The surface behind this page is a grid of points. The computer
+        moves each point based on its four neighbours, one small time step at a time. The
+        Courant number is how far a wave travels in one step, measured in grid squares.
+        Raise it and the waves speed up. Past 0.707 the wave outruns what the grid can keep
+        track of, small errors grow every step and the simulation blows up. The falling
+        apart is an animation that marks that point.</p>
       </div>
     </section>
 
@@ -135,6 +141,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>

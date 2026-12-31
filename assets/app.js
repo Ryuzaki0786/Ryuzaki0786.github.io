@@ -216,7 +216,10 @@ const Lattice = (() => {
     } else if (r2 <= 0.5 && blown) {
       return reset(r);
     }
-    if (note) note.textContent = blown ? 'Unstable. Press reset or Esc.' : 'Stable up to 0.707. Drag past it.';
+    if (note) note.textContent = blown
+      ? 'Past 0.707. Errors now multiply every step, so it breaks. Press Reset or Esc.'
+      : r === 0.5 ? 'Starting speed. Drag right to speed the waves up.'
+      : `Stable. Waves are moving ${(r / 0.5).toFixed(2)} times as fast as at the start.`;
   }
 
   function reset(r = 0.5) {
