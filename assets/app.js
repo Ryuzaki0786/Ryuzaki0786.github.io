@@ -27,8 +27,8 @@ const Lattice = (() => {
 
   const NX = 64, NZ = 46;          // mesh resolution
   let r2 = 0.25;                   // r² with r = 0.5; the homepage slider changes it
-  let blown = false;               // set once an unstable run has run away
-  const BLOWUP = 6;                // amplitude at which the run is frozen
+  let blown = false;               // past the stability limit: the page comes apart
+  let blownAt = 0;
   const DAMP = 0.9988;             // bleeds energy so it settles between pulses
   const SPAN = 3.2;                // world half-width
   const TILT = 1.02;               // camera pitch, radians
@@ -73,7 +73,6 @@ const Lattice = (() => {
     for (let i = 0; i < NX; i++) { next[idx(i, 0)] = 0; next[idx(i, NZ - 1)] = 0; }
     for (let j = 0; j < NZ; j++) { next[idx(0, j)] = 0; next[idx(NX - 1, j)] = 0; }
     const t = prev; prev = curr; curr = next; next = t;
-    if (r2 > 0.5 && curr.some(v => Math.abs(v) > BLOWUP)) blown = true;
   }
 
   function project() {
@@ -99,9 +98,70 @@ const Lattice = (() => {
     }
   }
 
+  /* past the limit the surface is staged chaos rather than solver output,
+     which would overflow to Infinity within a second */
+  function thrash(ts) {
+    const amp = 1.3 * Math.min((ts - blownAt) / 500, 1);
+    for (let j = 1; j < NZ - 1; j++) {
+      for (let i = 1; i < NX - 1; i++) {
+        const k = idx(i, j);
+        curr[k] = prev[k] = amp * Math.sin(ts * 0.012 + k * 2.399) * Math.sin(ts * 0.005 + k * 0.7);
+      }
+    }
+  }
+
+  /* every mesh segment breaks loose and drops at its own speed */
+  function drawShards() {
+    const t = performance.now(), fall = Math.min((t - blownAt) / 1800, 1) ** 2 * H * 0.45;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(201,167,105,0.38)';
+    ctx.beginPath();
+    for (let j = 0; j < NZ - 1; j++) {
+      for (let i = 0; i < NX - 1; i++) {
+        const k = idx(i, j), dy = fall * ((k * 0.618) % 1), wob = Math.sin(t * 0.03 + k) * 5;
+        ctx.moveTo(px[k] + wob, py[k] + dy);
+        ctx.lineTo(px[k + 1] - wob, py[k + 1] + dy + wob);
+        ctx.moveTo(px[k] - wob, py[k] + dy);
+        ctx.lineTo(px[k + NX] + wob, py[k + NX] + dy - wob);
+      }
+    }
+    ctx.stroke();
+    drawReadout();
+  }
+
+  const PIECES = '.mast .mark, .nav a, main .hero-aside, main .hero-name > span, main .hero-line, ' +
+    'main .hero-foot .meta, main .sec h2, main .sec p, main .sec li, main .sec .meta, footer .meta';
+  let pieces = [];
+
+  function fallApart() {
+    const rand = (a, b) => a + Math.random() * (b - a);
+    pieces = [...document.querySelectorAll(PIECES)].filter(el => !el.closest('.panel'));
+    pieces.forEach(el => {
+      const ease = `1.1s cubic-bezier(.55,0,.85,.4) ${rand(0, .45)}s`;
+      el.style.transition = `translate ${ease}, rotate ${ease}`;
+      el.style.translate = `${rand(-70, 70)}px ${rand(30, innerHeight * .35)}px`;
+      el.style.rotate = `${rand(-28, 28)}deg`;
+      el.classList.add('apart');
+    });
+    document.documentElement.classList.add('haywire');
+  }
+
+  function reassemble() {
+    const done = pieces;
+    pieces = [];
+    document.documentElement.classList.remove('haywire');
+    done.forEach(el => {
+      el.classList.remove('apart');
+      el.style.transition = 'translate .5s ease, rotate .5s ease';
+      el.style.translate = el.style.rotate = '';
+    });
+    setTimeout(() => done.forEach(el => { if (!blown) el.style.transition = ''; }), 550);
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     project();
+    if (blown) return drawShards();
 
     ctx.lineWidth = 1;
     ctx.strokeStyle = grad;
@@ -149,23 +209,29 @@ const Lattice = (() => {
     r2 = r * r;
     const val = document.getElementById('cfl-val'), note = document.getElementById('cfl-note');
     if (val) val.textContent = r.toFixed(3);
-    if (note) note.textContent = blown ? 'It blew up. Press reset.'
-      : r2 > 0.5 ? 'Past the limit. Errors now grow every step.'
-      : 'Stable up to 0.707. Drag past it.';
+    if (r2 > 0.5 && !blown) {
+      blown = true;
+      blownAt = performance.now();
+      fallApart();
+    } else if (r2 <= 0.5 && blown) {
+      return reset(r);
+    }
+    if (note) note.textContent = blown ? 'Unstable. Press reset or Esc.' : 'Stable up to 0.707. Drag past it.';
   }
 
-  function reset() {
+  function reset(r = 0.5) {
     prev.fill(0); curr.fill(0); next.fill(0); trace.fill(0);
-    blown = false;
+    if (blown) { blown = false; reassemble(); }
     const slider = document.getElementById('cfl');
-    if (slider) slider.value = 0.5;
-    setCourant(0.5);
+    if (slider) slider.value = r;
+    setCourant(r);
     pulse(NX * 0.5, NZ * 0.5, 1);
   }
 
   // delegated, because the router replaces <main> and its controls
   document.addEventListener('input', e => { if (e.target.id === 'cfl') setCourant(Number(e.target.value)); });
   document.addEventListener('click', e => { if (e.target.id === 'cfl-reset') reset(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && blown) reset(); });
 
   function drawReadout() {
     const energyEl = document.getElementById('energy');
@@ -173,17 +239,14 @@ const Lattice = (() => {
       let e = 0;
       for (let k = 0; k < N; k++) e += curr[k] * curr[k];
       energyEl.textContent = blown ? 'blown up' : e.toFixed(3);
-      if (blown) document.getElementById('cfl-note').textContent = 'It blew up. Press reset.';
     }
 
     const scopeCv = document.getElementById('scope');
     if (!scopeCv) return;
     const scopeCtx = scopeCv.getContext('2d');
     const node = idx(probeI, probeJ);
-    if (!blown) {
-      trace[traceHead] = curr[node];
-      traceHead = (traceHead + 1) % SCOPE_N;
-    }
+    trace[traceHead] = curr[node];
+    traceHead = (traceHead + 1) % SCOPE_N;
     const probeEl = document.getElementById('probe');
     if (probeEl) probeEl.textContent = `(${probeI},${probeJ})`;
 
@@ -223,6 +286,7 @@ const Lattice = (() => {
     // never leave another page with an unstable or wrecked background
     if ((blown || r2 !== 0.25) && !document.getElementById('cfl')) reset();
     while (acc >= 16) { if (!blown) step(); acc -= 16; }
+    if (blown) thrash(performance.now());
     draw();
     requestAnimationFrame(loop);
   }

@@ -312,3 +312,8 @@ footer .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-s
 
 /* keeps the controls readable over a blown-up mesh */
 .panel{text-shadow:0 0 3px var(--ink),0 0 8px var(--ink)}
+
+/* past the stability limit */
+.panel{position:relative;z-index:30}
+html.haywire .apart{animation:jitter .11s linear infinite}
+@keyframes jitter{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-3px)}50%{transform:translate(-3px,4px)}75%{transform:translate(-4px,-2px)}}
