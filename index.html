@@ -57,10 +57,17 @@
           <canvas class="scope" id="scope" width="180" height="48"></canvas>
           <div class="scope-stats">
             <div>field energy <b id="energy">0.000</b></div>
-            <div>node (32,23) amplitude, scrolling</div>
-            <div>click the surface to perturb it</div>
+            <div>node <span id="probe">(32,23)</span> amplitude, scrolling</div>
+            <div>click the surface to pulse it and move the probe</div>
           </div>
         </div>
+        <div class="cfl">
+          <label for="cfl">Courant number</label>
+          <input id="cfl" type="range" min="0.2" max="0.75" step="0.005" value="0.5" autocomplete="off">
+          <output id="cfl-val" for="cfl">0.500</output>
+          <button type="button" id="cfl-reset">Reset</button>
+        </div>
+        <div class="cfl-note" id="cfl-note" aria-live="polite">Stable up to 0.707. Drag past it.</div>
       </div>
     </section>
 

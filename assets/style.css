@@ -300,3 +300,15 @@ footer .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-s
 .vxr-result strong{font-family:var(--disp);font-weight:600;font-size:1.25rem;color:var(--signal)}
 .vxr-result p{color:var(--bone);margin-top:.4em}
 .vxr-result .vxr-clean{font-family:var(--mono);font-size:11px;color:var(--dim);overflow-wrap:anywhere}
+
+/* stability slider */
+.cfl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.cfl input{width:180px;accent-color:var(--signal);cursor:pointer}
+.cfl output{color:var(--signal);min-width:5ch}
+.cfl button{background:none;color:var(--dim);border:1px solid var(--rule-2);padding:4px 10px;font:inherit;cursor:pointer}
+.cfl button:hover{color:var(--signal);border-color:var(--signal)}
+.cfl-note{font-family:var(--mono);font-size:11px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.cfl,.cfl-note{display:none}}
+
+/* keeps the controls readable over a blown-up mesh */
+.panel{text-shadow:0 0 3px var(--ink),0 0 8px var(--ink)}

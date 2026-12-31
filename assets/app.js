@@ -26,7 +26,9 @@ const Lattice = (() => {
   const ctx = cv.getContext('2d', { alpha: true });
 
   const NX = 64, NZ = 46;          // mesh resolution
-  const R2 = 0.25;                 // r² with r = 0.5
+  let r2 = 0.25;                   // r² with r = 0.5; the homepage slider changes it
+  let blown = false;               // set once an unstable run has run away
+  const BLOWUP = 6;                // amplitude at which the run is frozen
   const DAMP = 0.9988;             // bleeds energy so it settles between pulses
   const SPAN = 3.2;                // world half-width
   const TILT = 1.02;               // camera pitch, radians
@@ -64,13 +66,14 @@ const Lattice = (() => {
       for (let i = 1; i < NX - 1; i++) {
         const k = idx(i, j);
         const lap = curr[k - 1] + curr[k + 1] + curr[k - NX] + curr[k + NX] - 4 * curr[k];
-        next[k] = (2 * curr[k] - prev[k] + R2 * lap) * DAMP;
+        next[k] = (2 * curr[k] - prev[k] + r2 * lap) * DAMP;
       }
     }
     // Dirichlet boundary: u = 0 on all four edges
     for (let i = 0; i < NX; i++) { next[idx(i, 0)] = 0; next[idx(i, NZ - 1)] = 0; }
     for (let j = 0; j < NZ; j++) { next[idx(0, j)] = 0; next[idx(NX - 1, j)] = 0; }
     const t = prev; prev = curr; curr = next; next = t;
+    if (r2 > 0.5 && curr.some(v => Math.abs(v) > BLOWUP)) blown = true;
   }
 
   function project() {
@@ -132,29 +135,60 @@ const Lattice = (() => {
     drawReadout();
   }
 
-  /* homepage instrument panel — field energy and a scope trace of node
-     (32,23). Looked up fresh every frame rather than cached, since the
+  /* homepage instrument panel — field energy and a scope trace of the
+     probed node. Looked up fresh every frame rather than cached, since the
      router replaces <main> (and these elements with it) on navigation;
      this lets the readout go quiet on other pages and resume correctly
      when the user navigates back. */
   const SCOPE_N = 180;
   const trace = new Float32Array(SCOPE_N);
   let traceHead = 0;
+  let probeI = 32, probeJ = 23;
+
+  function setCourant(r) {
+    r2 = r * r;
+    const val = document.getElementById('cfl-val'), note = document.getElementById('cfl-note');
+    if (val) val.textContent = r.toFixed(3);
+    if (note) note.textContent = blown ? 'It blew up. Press reset.'
+      : r2 > 0.5 ? 'Past the limit. Errors now grow every step.'
+      : 'Stable up to 0.707. Drag past it.';
+  }
+
+  function reset() {
+    prev.fill(0); curr.fill(0); next.fill(0); trace.fill(0);
+    blown = false;
+    const slider = document.getElementById('cfl');
+    if (slider) slider.value = 0.5;
+    setCourant(0.5);
+    pulse(NX * 0.5, NZ * 0.5, 1);
+  }
+
+  // delegated, because the router replaces <main> and its controls
+  document.addEventListener('input', e => { if (e.target.id === 'cfl') setCourant(Number(e.target.value)); });
+  document.addEventListener('click', e => { if (e.target.id === 'cfl-reset') reset(); });
 
   function drawReadout() {
     const energyEl = document.getElementById('energy');
     if (energyEl) {
       let e = 0;
       for (let k = 0; k < N; k++) e += curr[k] * curr[k];
-      energyEl.textContent = e.toFixed(3);
+      energyEl.textContent = blown ? 'blown up' : e.toFixed(3);
+      if (blown) document.getElementById('cfl-note').textContent = 'It blew up. Press reset.';
     }
 
     const scopeCv = document.getElementById('scope');
     if (!scopeCv) return;
     const scopeCtx = scopeCv.getContext('2d');
-    const node = idx(32, 23);
-    trace[traceHead] = curr[node];
-    traceHead = (traceHead + 1) % SCOPE_N;
+    const node = idx(probeI, probeJ);
+    if (!blown) {
+      trace[traceHead] = curr[node];
+      traceHead = (traceHead + 1) % SCOPE_N;
+    }
+    const probeEl = document.getElementById('probe');
+    if (probeEl) probeEl.textContent = `(${probeI},${probeJ})`;
+
+    ctx.strokeStyle = '#c9a769'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(px[node], py[node], 6, 0, Math.PI * 2); ctx.stroke();
 
     const w = scopeCv.width, h = scopeCv.height, mid = h / 2, scale = h * 0.38;
     scopeCtx.clearRect(0, 0, w, h);
@@ -186,7 +220,9 @@ const Lattice = (() => {
   function loop(ts) {
     if (!last) last = ts;
     acc += Math.min(ts - last, 64); last = ts;
-    while (acc >= 16) { step(); acc -= 16; }   // fixed dt keeps the CFL bound honest
+    // never leave another page with an unstable or wrecked background
+    if ((blown || r2 !== 0.25) && !document.getElementById('cfl')) reset();
+    while (acc >= 16) { if (!blown) step(); acc -= 16; }
     draw();
     requestAnimationFrame(loop);
   }
@@ -209,13 +245,21 @@ const Lattice = (() => {
   // clicking the empty page perturbs the field at that point
   window.addEventListener('pointerdown', (e) => {
     if (REDUCE) return;
-    if (e.target.closest('a, button, nav')) return;
+    if (e.target.closest('a, button, nav, input, label, form, .panel') || blown) return;
     let best = -1, bd = 1e9;
     for (let k = 0; k < N; k++) {
       const d = (px[k] - e.clientX) ** 2 + (py[k] - e.clientY) ** 2;
       if (d < bd) { bd = d; best = k; }
     }
-    if (best >= 0 && bd < 40000) pulse(best % NX, Math.floor(best / NX), 0.95);
+    if (best >= 0 && bd < 40000) {
+      const i = best % NX, j = Math.floor(best / NX);
+      pulse(i, j, 0.95);
+      if (document.getElementById('scope')) {
+        probeI = Math.min(Math.max(i, 1), NX - 2);   // edge nodes are pinned at zero
+        probeJ = Math.min(Math.max(j, 1), NZ - 2);
+        trace.fill(0);
+      }
+    }
   }, { passive: true });
 
   return { pulse: () => pulse(NX * 0.5, NZ * 0.5, 0.8) };
