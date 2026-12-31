@@ -309,6 +309,25 @@ const Lattice = (() => {
     }, 7000);
   }
 
+  const nearestNode = (x, y) => {
+    let best = -1, bd = 40000;               // within 200px
+    for (let k = 0; k < N; k++) {
+      const d = (px[k] - x) ** 2 + (py[k] - y) ** 2;
+      if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  };
+
+  // a moving mouse leaves a faint wake; spaced out so it can't pile up energy
+  let wakeX = 0, wakeY = 0, wakeAt = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (REDUCE || blown || e.pointerType !== 'mouse' || e.target.closest?.('.panel')) return;
+    if (e.timeStamp - wakeAt < 80 || Math.hypot(e.clientX - wakeX, e.clientY - wakeY) < 28) return;
+    wakeX = e.clientX; wakeY = e.clientY; wakeAt = e.timeStamp;
+    const k = nearestNode(wakeX, wakeY);
+    if (k >= 0) pulse(k % NX, Math.floor(k / NX), 0.14);
+  }, { passive: true });
+
   // clicking the empty page perturbs the field at that point
   window.addEventListener('pointerdown', (e) => {
     if (REDUCE) return;
