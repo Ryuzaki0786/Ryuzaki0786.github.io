@@ -287,3 +287,16 @@ footer .meta{font-family:var(--disp);text-transform:none;letter-spacing:0;font-s
 @media (max-width:400px){
   .nav{gap:4px;font-size:9px;letter-spacing:.05em}
 }
+
+/* VXR demo */
+.vxr{display:flex;flex-direction:column;gap:8px;max-width:56ch;margin:1.6em 0}
+.vxr label{font-family:var(--disp);font-size:13px;color:var(--dim)}
+.vxr input{width:100%;background:var(--ink);color:var(--bone);border:1px solid var(--rule-2);padding:11px 13px;font:inherit;margin-bottom:8px}
+.vxr input:focus{border-color:var(--signal)}
+.vxr-examples{display:flex;flex-wrap:wrap;gap:8px}
+.vxr-examples button{background:none;color:var(--dim);border:1px solid var(--rule-2);padding:6px 11px;font-family:var(--disp);font-size:12.5px;cursor:pointer}
+.vxr-examples button:hover{color:var(--signal);border-color:var(--signal)}
+.vxr-result{border:1px solid var(--rule);background:var(--ink);padding:14px 16px;margin-top:8px;min-height:8.5em}
+.vxr-result strong{font-family:var(--disp);font-weight:600;font-size:1.25rem;color:var(--signal)}
+.vxr-result p{color:var(--bone);margin-top:.4em}
+.vxr-result .vxr-clean{font-family:var(--mono);font-size:11px;color:var(--dim);overflow-wrap:anywhere}

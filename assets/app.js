@@ -675,7 +675,43 @@ function initExoOrbits() {
   requestAnimationFrame(loop);
 }
 
+/* the VXR demo page. decider.js is loaded on demand because the router swaps
+   <main> without running new <script> tags */
+function initVxrDemo() {
+  const form = document.getElementById('vxr-demo');
+  if (!form || form.dataset.mounted) return;
+  form.dataset.mounted = '1';
+  const $ = sel => form.querySelector(sel);
+  const a = $('#vxr-a'), b = $('#vxr-b');
+  const VERDICT = { duplicate: 'Duplicate', hierarchy: 'One is part of the other', unrelated: 'Unrelated' };
+
+  function run() {
+    if (!window.VXR) return;
+    const r = VXR.decide(a.value, b.value);
+    const ready = r.na && r.nb;
+    $('#vxr-verdict').textContent = ready ? VERDICT[r.label] : 'Enter two names';
+    $('#vxr-rule').textContent = ready ? r.rule : '';
+    $('#vxr-clean').textContent = ready ? `Compared as "${r.na}" and "${r.nb}"` : '';
+  }
+
+  form.addEventListener('input', run);
+  form.addEventListener('submit', e => e.preventDefault());
+  form.querySelectorAll('button[data-a]').forEach(btn => btn.addEventListener('click', () => {
+    a.value = btn.dataset.a;
+    b.value = btn.dataset.b;
+    run();
+  }));
+
+  if (window.VXR) return run();
+  const s = document.createElement('script');
+  s.src = 'assets/decider.js';
+  s.onload = () => document.querySelector('#vxr-demo')?.dispatchEvent(new Event('input'));
+  s.onerror = () => { $('#vxr-verdict').textContent = 'The rules did not load. Refresh the page to try again.'; };
+  document.head.appendChild(s);
+}
+
 function initProjectVisualizations() {
+  initVxrDemo();
   initQuantumCircuit();
   initShellFlow();
   initChatBroadcast();

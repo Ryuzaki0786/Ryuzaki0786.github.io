@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VXR demo — Ekam Bhullar</title>
+<meta name="description" content="Try the rules VXR uses to decide whether two institution names refer to the same place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="lattice" aria-hidden="true"></canvas>
+<div id="curtain" aria-hidden="true"></div>
+
+<div class="shell">
+<div class="wrap">
+
+  <header class="mast">
+    <a class="mark" href="index.html">
+      <strong>Ekam Bhullar</strong>
+      <span class="meta">Purdue CmpE '28</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Index</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Work</a>
+      <a href="writing.html">Writing</a>
+      <a href="assets/Ekam-Bhullar-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="sec">
+      <h2 class="rv head">Are these the same institution?</h2>
+
+      <div class="row">
+        <div class="meta rv">Try it</div>
+        <div class="rv">
+          <div class="prose dim">
+            <p>VXR cleans up institution names in re3data. Type two names, or pick an
+            example, and see what its rules decide and why.</p>
+          </div>
+
+          <form id="vxr-demo" class="vxr">
+            <label for="vxr-a">First name</label>
+            <input id="vxr-a" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="Ohio State University">
+            <label for="vxr-b">Second name</label>
+            <input id="vxr-b" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="Iowa State University">
+
+            <div class="vxr-examples">
+              <button type="button" data-a="Ohio State University" data-b="Iowa State University">Ohio and Iowa State</button>
+              <button type="button" data-a="Université de Montpellier" data-b="University of Montpellier">Two spellings</button>
+              <button type="button" data-a="Cornell University" data-b="Cornell University Library">A library</button>
+              <button type="button" data-a="University of York" data-b="York University">One it gets wrong</button>
+              <button type="button" data-a="UC San Diego" data-b="University of California San Diego">One it misses</button>
+            </div>
+
+            <div class="vxr-result" aria-live="polite">
+              <strong id="vxr-verdict">Loading the rules</strong>
+              <p id="vxr-rule"></p>
+              <p id="vxr-clean" class="vxr-clean"></p>
+            </div>
+          </form>
+
+          <div class="prose dim">
+            <p>The rules compare spelling, so they have no idea where a place is. They treat
+            "University of York" (in England) and "York University" (in Canada) as one, and
+            they can't tell that "UC" means "University of California". This is why a person
+            reviews suggestions before they are trusted.</p>
+            <p>This page runs a JavaScript copy of the rules in
+            <a href="https://github.com/ebhulla/re3data-curation-tool-VXR-/blob/fine-tuning-pipeline/decider.py" target="_blank" rel="noopener">decider.py</a>.
+            It judges one pair at a time. The full tool also groups names across the whole
+            registry and links departments to their parents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="meta rv">Ekam Bhullar</div>
+    <div class="meta rv">No template. No framework.</div>
+  </footer>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
