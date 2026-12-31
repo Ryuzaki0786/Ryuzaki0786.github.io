@@ -70,12 +70,22 @@
         <div class="rv">
           <h2 style="margin-bottom:1.2rem">Keeping a registry of research data accurate.</h2>
           <div class="prose dim">
-            <p>As an Office of Undergraduate Research (OUR) Scholar, I work on
-            <strong>re3data</strong>, a registry people use to find repositories for research
-            data. Its records drift out of date as those repositories change.</p>
-            <p>We're building an AI audit tool that helps reviewers spot missing or wrong
-            information and check proposed fixes. My work so far has been on cleaning up
-            institution names, which often appear under many different spellings.</p>
+            <p>As an Office of Undergraduate Research (OUR) Scholar, I work with Prof.
+            Michael Witt on improving metadata in
+            <a href="https://www.re3data.org/" target="_blank" rel="noopener">re3data</a>, a
+            global registry that helps researchers find repositories to store and share
+            their data.</p>
+            <p>The same institution often appears there under different spellings, which
+            makes it hard to search or count accurately. I'm building a tool that goes
+            through thousands of institution names, groups the ones that refer to the same
+            place, and links departments and libraries to their parent institutions. It uses
+            simple, explainable rules, and people review its suggestions before they are
+            trusted.</p>
+            <p>Names can be misleading. Ohio State and Iowa State look almost identical but
+            are different universities, while the same place can be written in very
+            different ways. I'm exploring how accurate this can be, where human judgment is
+            still needed, and whether the approach can extend to other fields such as
+            subjects and descriptions.</p>
             <p>The tool is called VXR, for Vector Execution and Research: it treats text as
             vectors and runs its experiments on Purdue's Negishi cluster. It grew out of an
             earlier, smaller <a href="https://github.com/Ryuzaki0786/AI-Driven-Repository-Discovery" target="_blank" rel="noopener">TF-IDF recommender for re3data repositories</a>.</p>
